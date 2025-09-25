@@ -1,0 +1,83 @@
+🔹 Front-End Requirements
+
+Dashboard
+
+Display client business review metrics over time (quarter-over-quarter).
+
+Charts & tables to visualize trends (e.g., revenue, churn, NPS, utilization).
+
+Dropdown selector to switch between all clients and a single client view.
+
+Ability to filter by quarter, year, and metric type.
+
+Client View
+
+Dedicated view for a single client with historical performance.
+
+Quick navigation between clients via dropdown.
+
+Export client report (PDF, Excel).
+
+User Experience
+
+Responsive layout for desktop.
+
+Clear, simple UI for internal users (no unnecessary complexity).
+
+Notifications for data updates or errors.
+
+Authentication
+
+Internal login (SSO or company credentials).
+
+Role-based access: Admins (manage clients/data), Analysts (view/report).
+
+🔹 Back-End Requirements
+
+Data Management
+
+Store client business review metrics (quarterly snapshots).
+
+CRUD operations: add, update, delete client metrics.
+
+Historical tracking so previous quarters remain unchanged.
+
+Client Filtering
+
+API endpoints to fetch data:
+
+All clients overview.
+
+Single client details.
+
+Support filters for quarter, year, and metric type.
+
+Authentication & Security
+
+Internal authentication system (SSO or LDAP preferred).
+
+Role-based permissions.
+
+Secure storage for sensitive client data.
+
+Performance & Reliability
+
+Caching frequently viewed reports.
+
+Automated scheduled jobs for quarterly data imports/updates.
+
+Audit log of changes to client records.
+
+Integration
+
+CSV/Excel import for quarterly updates.
+
+Export reports in PDF/Excel.
+
+⚡ Simplified Goal:
+
+Internally track quarter-over-quarter client metrics.
+
+Provide a dashboard + single client view with filtering.
+
+Enable easy import/export of quarterly data.
