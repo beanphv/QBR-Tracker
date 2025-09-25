@@ -1,0 +1,250 @@
+{
+  "version": 1,
+  "metric_types": {
+    "Hospital": {
+      "Savings": {
+        "unit": "$",
+        "expected_dtype": "number",
+        "display_name": "Savings",
+        "sheet": "Data - Hospital"
+      },
+      "DrugSpend": {
+        "unit": "$",
+        "expected_dtype": "number",
+        "display_name": "Drug Spend",
+        "sheet": "Data - Hospital"
+      },
+      "SavingsToSpend": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "Savings to Spend",
+        "sheet": "Data - Hospital"
+      },
+      "EligiblePercent": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "% Eligible",
+        "sheet": "Data - Hospital"
+      },
+      "MedicaidPercent": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "Medicaid %",
+        "sheet": "Data - Hospital"
+      },
+      "TPASavings": {
+        "unit": "$",
+        "expected_dtype": "number",
+        "display_name": "TPA Savings",
+        "sheet": "Data - Hospital"
+      },
+      "Qualified": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "Qualified",
+        "sheet": "Data - Hospital Qualifications"
+      },
+      "Inpatient": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "Inpatient",
+        "sheet": "Data - Hospital Qualifications"
+      },
+      "MedicaidOrphan": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "Medicaid Orphan",
+        "sheet": "Data - Hospital Qualifications"
+      },
+      "EXPOrphan": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "EXP Orphan",
+        "sheet": "Data - Hospital Qualifications"
+      },
+      "Non340BDrug": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "Non-340B Drug",
+        "sheet": "Data - Hospital Qualifications"
+      },
+      "DrugExclude": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "Drug Exclude",
+        "sheet": "Data - Hospital Qualifications"
+      },
+      "Disqualified": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "Disqualified",
+        "sheet": "Data - Hospital Qualifications"
+      }
+    },
+    "Retail": {
+      "Qualified": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "Qualified",
+        "sheet": "Data - Retail Qualifications"
+      },
+      "Reversal": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "Reversal",
+        "sheet": "Data - Retail Qualifications"
+      },
+      "MRNMatch": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "MRN Match",
+        "sheet": "Data - Retail Qualifications"
+      },
+      "Non340BDrug": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "Non-340B Drug",
+        "sheet": "Data - Retail Qualifications"
+      },
+      "Medicaid": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "Medicaid",
+        "sheet": "Data - Retail Qualifications"
+      },
+      "Orphan": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "Orphan",
+        "sheet": "Data - Retail Qualifications"
+      },
+      "DrugExclude": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "Drug Exclude",
+        "sheet": "Data - Retail Qualifications"
+      },
+      "NonNPIMatch": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "Non-NPI Match",
+        "sheet": "Data - Retail Qualifications"
+      },
+      "CodeMatch": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "Code Match",
+        "sheet": "Data - Retail Qualifications"
+      },
+      "OtherMatch": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "Other Match",
+        "sheet": "Data - Retail Qualifications"
+      },
+      "Employee": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "Employee",
+        "sheet": "Data - Retail Qualifications"
+      },
+      "Rewind": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "Rewind",
+        "sheet": "Data - Retail Qualifications"
+      },
+      "Disqualified": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "Disqualified",
+        "sheet": "Data - Retail Qualifications"
+      },
+      "Scripts340B": {
+        "unit": "count",
+        "expected_dtype": "number",
+        "display_name": "340B Scripts",
+        "sheet": "Data - Retail Profit"
+      },
+      "DispenseFeeAVG": {
+        "unit": "$",
+        "expected_dtype": "number",
+        "display_name": "Dispense Fee (AVG)",
+        "sheet": "Data - Retail Profit"
+      },
+      "CERevenue": {
+        "unit": "$",
+        "expected_dtype": "number",
+        "display_name": "CE Revenue",
+        "sheet": "Data - Retail Profit"
+      },
+      "CERevenueAVG": {
+        "unit": "$",
+        "expected_dtype": "number",
+        "display_name": "CE Revenue AVG",
+        "sheet": "Data - Retail Profit"
+      },
+      "DrugCost340B": {
+        "unit": "$",
+        "expected_dtype": "number",
+        "display_name": "340B Drug Cost",
+        "sheet": "Data - Retail Profit"
+      },
+      "DrugCost340BAVG": {
+        "unit": "$",
+        "expected_dtype": "number",
+        "display_name": "340B Drug Cost AVG",
+        "sheet": "Data - Retail Profit"
+      },
+      "CEProfit": {
+        "unit": "$",
+        "expected_dtype": "number",
+        "display_name": "CE Profit",
+        "sheet": "Data - Retail Profit"
+      },
+      "CurrentProfitAVG": {
+        "unit": "$",
+        "expected_dtype": "number",
+        "display_name": "Current Profit AVG",
+        "sheet": "Data - Retail Profit"
+      },
+      "CurrentProfitMedian": {
+        "unit": "$",
+        "expected_dtype": "number",
+        "display_name": "Current Profit Median",
+        "sheet": "Data - Retail Profit"
+      },
+      "BrandProfitAVG": {
+        "unit": "$",
+        "expected_dtype": "number",
+        "display_name": "Brand Profit AVG",
+        "sheet": "Data - Retail Profit"
+      },
+      "GenericProfitAVG": {
+        "unit": "$",
+        "expected_dtype": "number",
+        "display_name": "Generic Profit AVG",
+        "sheet": "Data - Retail Profit"
+      },
+      "PercentGeneric": {
+        "unit": "%",
+        "expected_dtype": "number",
+        "display_name": "% Generic",
+        "sheet": "Data - Retail Profit"
+      },
+      "CPAdded340BBenefit": {
+        "unit": "$",
+        "expected_dtype": "number",
+        "display_name": "CP Added 340B Benefit",
+        "sheet": "Data - Retail Profit"
+      },
+      "CP340BBucketSplit": {
+        "unit": "$",
+        "expected_dtype": "number",
+        "display_name": "CP 340B Bucket Split",
+        "sheet": "Data - Retail Profit"
+      }
+    }
+  }
+}
+

@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 from database import get_client_metrics, get_all_clients, get_available_quarters_years, get_metric_types
+from utils.config import load_metrics_config, get_metric_display_name
 from utils.chart_utils import (
     create_qoq_trend_chart, 
     create_client_comparison_chart, 
@@ -44,9 +45,12 @@ def render_dashboard():
     else:
         selected_quarters = []
     
-    # Metric type filter
-    if metric_types:
-        selected_metric_types = st.sidebar.multiselect("Select Metric Types", metric_types, default=metric_types, key="dashboard_metric_types")
+    # Metric type filter (restrict to configured types if available)
+    config = load_metrics_config()
+    configured_types = list(config.get('metric_types', {}).keys())
+    type_options = [t for t in metric_types if t in configured_types] if configured_types else metric_types
+    if type_options:
+        selected_metric_types = st.sidebar.multiselect("Select Metric Types", type_options, default=type_options, key="dashboard_metric_types")
     else:
         selected_metric_types = []
     
@@ -96,6 +100,7 @@ def render_dashboard():
         st.subheader("Metric Trends Over Time")
         
         # Metric selector for trends
+        # Use display names already stored; keep as is
         available_metrics = sorted(metrics_df['metric_name'].unique())
         selected_metric_for_trend = st.selectbox("Select Metric for Trend Analysis", available_metrics, key="trend_metric")
         

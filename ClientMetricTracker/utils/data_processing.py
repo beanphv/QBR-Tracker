@@ -2,6 +2,8 @@ import pandas as pd
 import numpy as np
 import streamlit as st
 from typing import Dict, List, Optional, Tuple
+import re
+from utils.config import get_metric_unit
 import io
 
 def process_uploaded_file(uploaded_file) -> Optional[pd.DataFrame]:
@@ -82,6 +84,35 @@ def validate_metrics_data(df: pd.DataFrame) -> Tuple[bool, List[str]]:
                 errors.append("Metric value column must contain numeric values")
     
     return len(errors) == 0, errors
+
+def _coerce_currency(val):
+    if pd.isna(val):
+        return np.nan
+    if isinstance(val, (int, float)):
+        return float(val)
+    s = str(val)
+    s = s.replace(',', '').replace('$', '').strip()
+    # parentheses denote negative
+    if s.startswith('(') and s.endswith(')'):
+        s = '-' + s[1:-1]
+    try:
+        return float(s)
+    except Exception:
+        return np.nan
+
+
+def _coerce_percent(val):
+    if pd.isna(val):
+        return np.nan
+    if isinstance(val, (int, float)):
+        return float(val)
+    s = str(val).strip()
+    s = s.replace('%', '').replace(',', '')
+    try:
+        return float(s)
+    except Exception:
+        return np.nan
+
 
 def standardize_metrics_data(df: pd.DataFrame) -> pd.DataFrame:
     """Standardize and clean metrics data"""
@@ -235,6 +266,11 @@ def prepare_metrics_for_database(df: pd.DataFrame, client_mapping: Dict[str, int
                 'metric_unit': str(row.get('metric_unit', '')),
                 'notes': str(row.get('notes', ''))
             }
+            # Optional hospital/retail identifiers
+            if 'pharmacy_name' in row and pd.notna(row['pharmacy_name']) and str(row['pharmacy_name']).strip():
+                metric_record['pharmacy_name'] = str(row['pharmacy_name']).strip()
+            if 'pharmacy_pid' in row and pd.notna(row['pharmacy_pid']) and str(row['pharmacy_pid']).strip():
+                metric_record['pharmacy_pid'] = str(row['pharmacy_pid']).strip()
             
             metrics_data.append(metric_record)
         

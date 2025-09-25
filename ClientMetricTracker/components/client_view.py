@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 from database import get_client_metrics, get_all_clients, get_available_quarters_years, get_metric_types
+from utils.config import load_metrics_config
 from utils.chart_utils import (
     create_qoq_trend_chart, 
     create_qoq_change_chart,
@@ -47,7 +48,9 @@ def render_client_view():
     # Time period filters
     available_years = sorted(client_metrics['year'].unique(), reverse=True)
     available_quarters = sorted(client_metrics['quarter'].unique())
-    available_metric_types = sorted(client_metrics['metric_type'].unique())
+    config = load_metrics_config()
+    configured_types = list(config.get('metric_types', {}).keys())
+    available_metric_types = sorted([t for t in client_metrics['metric_type'].unique() if t in configured_types])
     
     selected_years = st.sidebar.multiselect("Years", available_years, default=available_years, key="client_years")
     selected_quarters = st.sidebar.multiselect("Quarters", available_quarters, default=available_quarters, key="client_quarters")

@@ -1,4 +1,4 @@
-import psycopg2
+import sqlite3
 import pandas as pd
 import streamlit as st
 import os
@@ -6,15 +6,13 @@ from datetime import datetime
 from typing import List, Dict, Optional, Tuple
 
 def get_db_connection():
-    """Get database connection using environment variables"""
+    """Get database connection using SQLite"""
     try:
-        conn = psycopg2.connect(
-            host=os.getenv("PGHOST", "localhost"),
-            database=os.getenv("PGDATABASE", "postgres"),
-            user=os.getenv("PGUSER", "postgres"),
-            password=os.getenv("PGPASSWORD", ""),
-            port=os.getenv("PGPORT", "5432")
-        )
+        # Create database file in the project directory
+        db_path = os.path.join(os.path.dirname(__file__), "client_metrics.db")
+        conn = sqlite3.connect(db_path)
+        # Enable foreign key constraints
+        conn.execute("PRAGMA foreign_keys = ON")
         return conn
     except Exception as e:
         st.error(f"Database connection failed: {e}")
@@ -30,41 +28,59 @@ def init_database():
         # Create clients table
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS clients (
-                client_id SERIAL PRIMARY KEY,
-                client_name VARCHAR(255) UNIQUE NOT NULL,
+                client_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                client_name TEXT UNIQUE NOT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
         
+        # Create retail locations table (Option B normalization)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS retail_locations (
+                location_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                client_id INTEGER REFERENCES clients(client_id) ON DELETE CASCADE,
+                pharmacy_name TEXT NOT NULL,
+                pharmacy_pid TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(client_id, pharmacy_pid)
+            )
+        """)
+
         # Create metrics table
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS client_metrics (
-                metric_id SERIAL PRIMARY KEY,
+                metric_id INTEGER PRIMARY KEY AUTOINCREMENT,
                 client_id INTEGER REFERENCES clients(client_id) ON DELETE CASCADE,
+                location_id INTEGER REFERENCES retail_locations(location_id),
                 quarter INTEGER NOT NULL,
                 year INTEGER NOT NULL,
-                metric_type VARCHAR(100) NOT NULL,
-                metric_name VARCHAR(255) NOT NULL,
-                metric_value DECIMAL(15,2),
-                metric_unit VARCHAR(50),
+                metric_type TEXT NOT NULL,
+                metric_name TEXT NOT NULL,
+                metric_value REAL,
+                metric_unit TEXT,
                 notes TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                UNIQUE(client_id, quarter, year, metric_type, metric_name)
+                UNIQUE(client_id, location_id, quarter, year, metric_type, metric_name)
             )
         """)
+
+        # Ensure location_id column exists if table was created previously without it
+        # SQLite doesn't support IF NOT EXISTS for ALTER TABLE ADD COLUMN
+        # This is handled by the table creation above
         
         # Create audit log table
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS audit_log (
-                log_id SERIAL PRIMARY KEY,
-                table_name VARCHAR(100) NOT NULL,
-                operation VARCHAR(20) NOT NULL,
+                log_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                table_name TEXT NOT NULL,
+                operation TEXT NOT NULL,
                 record_id INTEGER,
-                old_values JSONB,
-                new_values JSONB,
-                user_info VARCHAR(255),
+                old_values TEXT,
+                new_values TEXT,
+                user_info TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
@@ -73,6 +89,10 @@ def init_database():
         cursor.execute("""
             CREATE INDEX IF NOT EXISTS idx_client_metrics_client_id 
             ON client_metrics(client_id)
+        """)
+        cursor.execute("""
+            CREATE INDEX IF NOT EXISTS idx_client_metrics_location_id 
+            ON client_metrics(location_id)
         """)
         
         cursor.execute("""
@@ -94,6 +114,28 @@ def init_database():
     finally:
         if conn:
             conn.close()
+
+def _get_or_create_retail_location(cursor, client_id: int, pharmacy_name: str, pharmacy_pid: str) -> int:
+    """Get or create a retail location and return its location_id."""
+    cursor.execute(
+        """
+        SELECT location_id FROM retail_locations
+        WHERE client_id = %s AND ((pharmacy_pid IS NOT NULL AND pharmacy_pid = %s) OR (pharmacy_pid IS NULL AND pharmacy_name = %s))
+        """,
+        (client_id, pharmacy_pid if pharmacy_pid else None, pharmacy_name)
+    )
+    row = cursor.fetchone()
+    if row:
+        return row[0]
+    cursor.execute(
+        """
+        INSERT INTO retail_locations (client_id, pharmacy_name, pharmacy_pid)
+        VALUES (%s, %s, %s)
+        RETURNING location_id
+        """,
+        (client_id, pharmacy_name, pharmacy_pid)
+    )
+    return cursor.fetchone()[0]
 
 def get_all_clients() -> List[Dict]:
     """Get all clients from database"""
@@ -218,11 +260,18 @@ def insert_metrics(metrics_data: List[Dict]) -> bool:
         cursor = conn.cursor()
         
         for metric in metrics_data:
+            location_id = None
+            # If retail-specific info present, resolve location_id
+            pharmacy_name = metric.get('pharmacy_name')
+            pharmacy_pid = metric.get('pharmacy_pid')
+            if pharmacy_name or pharmacy_pid:
+                location_id = _get_or_create_retail_location(cursor, metric['client_id'], pharmacy_name or '', pharmacy_pid or '')
+
             cursor.execute("""
                 INSERT INTO client_metrics 
-                (client_id, quarter, year, metric_type, metric_name, metric_value, metric_unit, notes)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-                ON CONFLICT (client_id, quarter, year, metric_type, metric_name) 
+                (client_id, location_id, quarter, year, metric_type, metric_name, metric_value, metric_unit, notes)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (client_id, location_id, quarter, year, metric_type, metric_name) 
                 DO UPDATE SET 
                     metric_value = EXCLUDED.metric_value,
                     metric_unit = EXCLUDED.metric_unit,
@@ -230,6 +279,7 @@ def insert_metrics(metrics_data: List[Dict]) -> bool:
                     updated_at = CURRENT_TIMESTAMP
             """, (
                 metric['client_id'],
+                location_id,
                 metric['quarter'],
                 metric['year'],
                 metric['metric_type'],
